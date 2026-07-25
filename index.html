@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SOFI GAME</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #050005;
+      color: white;
+      font-family: 'Press Start 2P', monospace;
+      overflow: hidden;
+    }
+
+    #inicio {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      background: linear-gradient(#220022, #000);
+    }
+
+    .logo {
+      font-size: 45px;
+      color: #ff66cc;
+      text-shadow:
+        5px 5px #660044,
+        0 0 20px #ff66cc;
+    }
+
+    button {
+      background: #111;
+      color: #ff66cc;
+      border: 4px solid #ff66cc;
+      padding: 18px;
+      font-family: 'Press Start 2P';
+      cursor: pointer;
+      margin-top: 25px;
+      box-shadow:
+        5px 5px #660044;
+    }
+
+    button:hover {
+      background: #ff66cc;
+      color: black;
+    }
+
+    /* JUEGO */
+
+    #juego {
+      display: none;
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+      background: #111;
+    }
+
+    #mapa {
+      position: absolute;
+      width: 800px;
+      height: 500px;
+      background: #1b1b1b;
+      border: 5px solid #ff66cc;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    /* JUGADOR */
+
+    #jugador {
+      position: absolute;
+      width: 35px;
+      height: 35px;
+      background: #ff66cc;
+      left: 60px;
+      top: 220px;
+    }
+
+    /* PUERTAS */
+
+    .puerta {
+      position: absolute;
+      width: 45px;
+      height: 80px;
+      background: #663300;
+      border: 4px solid #ffcc99;
+    }
+
+    #puerta1 {
+      left: 250px;
+      top: 200px;
+    }
+
+    #puerta2 {
+      right: 250px;
+      top: 200px;
+    }
+
+    #puertaFinal {
+      right: 80px;
+      bottom: 80px;
+      background: #333;
+      border-color: #555;
+    }
+
+    #texto {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      font-size: 12px;
+    }
+
+    .ganaste,
+    .perdiste {
+      font-size: 40px;
+      animation: arcade 0.7s steps(2);
+      color: #ff66cc;
+      text-shadow:
+        5px 5px #660044,
+        0 0 20px pink;
+    }
+
+    @keyframes arcade {
+      0% {
+        transform: translateY(100px);
+      }
+
+      50% {
+        transform: translateY(-25px);
+      }
+
+      100% {
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="inicio">
+    <h1 class="logo">SOFI GAME</h1>
+    <p>PUERTAS DEL BACKROOMS</p>
+    <button onclick="jugar()">JUGAR</button>
+  </div>
+
+  <div id="juego">
+    <div id="texto">ENCUENTRA LA PUERTA CORRECTA...</div>
+    <div id="mapa">
+      <div id="jugador"></div>
+      <div class="puerta" id="puerta1"></div>
+      <div class="puerta" id="puerta2"></div>
+      <div class="puerta" id="puertaFinal"></div>
+    </div>
+  </div>
+
+  <script>
+    let jugador = document.getElementById("jugador");
+    let x = 60;
+    let y = 220;
+    let musicaTerror = false;
+
+    function jugar() {
+      document.getElementById("inicio").style.display = "none";
+      document.getElementById("juego").style.display = "block";
+      sonido();
+      iniciarMusicaTerror();
+    }
+
+    document.addEventListener("keydown", function (e) {
+      let velocidad = 10;
+
+      if (e.key == "ArrowUp") {
+        y -= velocidad;
+      }
+
+      if (e.key == "ArrowDown") {
+        y += velocidad;
+      }
+
+      if (e.key == "ArrowLeft") {
+        x -= velocidad;
+      }
+
+      if (e.key == "ArrowRight") {
+        x += velocidad;
+      }
+
+      if (x < 0) x = 0;
+      if (y < 0) y = 0;
+      if (x > 765) x = 765;
+      if (y > 465) y = 465;
+
+      jugador.style.left = x + "px";
+      jugador.style.top = y + "px";
+
+      revisarPuertas();
+    });
+
+    function revisarPuertas() {
+      // puerta falsa
+      if (x > 220 && x < 320 && y > 170 && y < 300) {
+        perder();
+      }
+
+      // puerta correcta
+      if (x > 530 && x < 650 && y > 170 && y < 300) {
+        ganar();
+      }
+
+      // puerta bloqueada
+      if (x > 680 && y > 350) {
+        alert("PUERTA BLOQUEADA...\nSIGUE EXPLORANDO");
+        sonido();
+      }
+    }
+
+    function sonido() {
+      let audio = new AudioContext();
+      let tono = audio.createOscillator();
+      tono.type = "square";
+      tono.frequency.value = 500;
+      tono.connect(audio.destination);
+      tono.start();
+      tono.stop(audio.currentTime + 0.12);
+    }
+
+    // MUSICA TERROR 8-BIT
+    function iniciarMusicaTerror() {
+      if (musicaTerror) return;
+      musicaTerror = true;
+
+      let audio = new AudioContext();
+      let notas = [55, 49, 43, 38, 55, 65, 49, 35];
+      let i = 0;
+
+      setInterval(() => {
+        let tono = audio.createOscillator();
+        let volumen = audio.createGain();
+        tono.type = "square";
+        tono.frequency.value = notas[i];
+        volumen.gain.value = 0.025;
+        tono.connect(volumen);
+        volumen.connect(audio.destination);
+        tono.start();
+        tono.stop(audio.currentTime + 0.6);
+        i++;
+
+        if (i >= notas.length) {
+          i = 0;
+        }
+      }, 700);
+    }
+
+    function ganar() {
+      document.body.innerHTML = `
+        <div id="inicio">
+          <h1 class="ganaste">★ GANASTE! ★</h1>
+          <p>PASE CONSEGUIDO</p>
+          <p>
+            🌸 HELLO KITTY 974
+            <br><br>
+            🌳 HELLO KITTY GARDEN
+          </p>
+          <button onclick="location.reload()">CONTINUAR</button>
+        </div>
+      `;
+      sonido();
+    }
+
+    function perder() {
+      document.body.innerHTML = `
+        <div id="inicio">
+          <h1 class="perdiste">GAME OVER</h1>
+          <p>NO CONSEGUISTE EL PASE</p>
+          <button onclick="location.reload()">INTENTAR DE NUEVO</button>
+        </div>
+      `;
+      sonido();
+    }
+
+    function sonidoVictoria() {
+      let audio = new AudioContext();
+      let notas = [600, 800, 1000];
+
+      notas.forEach((n, i) => {
+        let tono = audio.createOscillator();
+        tono.type = "square";
+        tono.frequency.value = n;
+        tono.connect(audio.destination);
+        tono.start(audio.currentTime + i * 0.15);
+        tono.stop(audio.currentTime + i * 0.15 + 0.15);
+      });
+    }
+
+    function sonidoDerrota() {
+      let audio = new AudioContext();
+      let tono = audio.createOscillator();
+      tono.type = "sawtooth";
+      tono.frequency.value = 120;
+      tono.connect(audio.destination);
+      tono.start();
+      tono.stop(audio.currentTime + 0.8);
+    }
+  </script>
+</body>
+
+</html>
